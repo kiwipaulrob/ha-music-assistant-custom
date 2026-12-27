@@ -7,7 +7,7 @@ ENV MASS_APP_VAR_SPOTIFY_CLIENT_ID="f6003033c0194d80b8260c9c08fc8257"
 
 RUN set -xe \
   && apt-get update \
-  && apt-get install -y --no-install-recommends jq htop git curl \
+  && apt-get install -y --no-install-recommends jq htop git curl build-essential \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 
