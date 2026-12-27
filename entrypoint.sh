@@ -4,6 +4,12 @@ set -e
 # Parse configuration
 server_repo=$(cat /data/options.json | jq -r .server_repo)
 frontend_repo=$(cat /data/options.json | jq -r .frontend_repo)
+# optional user-supplied Spotify Client ID (PKCE public client; no secret involved).
+# Overrides the bundled/shared app var, e.g. on source builds without app_secrets.json.
+spotify_client_id=$(jq -r '.spotify_client_id // empty' /data/options.json)
+if [ -n "$spotify_client_id" ]; then
+    export MASS_APP_VAR_SPOTIFY_CLIENT_ID="$spotify_client_id"
+fi
 
 echo ""
 echo "-----------------------------------------------------------"

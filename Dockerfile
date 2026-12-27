@@ -3,7 +3,6 @@ FROM ghcr.io/music-assistant/base:1.8.0
 
 ENV VIRTUAL_ENV=/app/venv
 ENV PATH="$VIRTUAL_ENV/bin:$PATH"
-ENV MASS_APP_VAR_SPOTIFY_CLIENT_ID="f6003033c0194d80b8260c9c08fc8257"
 
 RUN set -xe \
   && apt-get update \
