@@ -1,5 +1,5 @@
 name: Music Assistant Custom
-version: 2.9.16-custom
+version: 2.9.17-custom
 slug: music_assistant_custom
 description: Custom Music Assistant build with background task priority fixes. Uses kiwipaulrob/server.
 url: https://github.com/kiwipaulrob/ha-music-assistant-custom
