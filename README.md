@@ -1,231 +1,116 @@
-# Music Assistant DEV App
-
-This is a special development App for Music Assistant that allows developers to quickly test specific branches, pull requests, or even forks of Music Assistant directly in Home Assistant.
-
-## Purpose
-
-This App is designed for:
-
-- Testing pull requests before merging
-- Developing and debugging new features
-- Testing forks of Music Assistant
-- Running custom branches for testing
-
-## How It Works
-
-Unlike the regular Music Assistant App which uses pre-built releases, this Dev App:
-
-1. Builds and installs the server from a specified Git source (branch, PR, or fork)
-2. Builds and installs the frontend from a specified Git source (branch, PR, or fork)
-3. Starts Music Assistant with your custom code
-
-The build process:
-
-1. Installs the server package from the specified Git reference
-2. Builds the frontend according to its build procedure (npm build)
-3. Installs the frontend as a Python package (overwriting the default frontend)
-4. Starts Music Assistant
-
-## Configuration
-
-### Basic Configuration
-
-```yaml
-log_level: info
-safe_mode: false
-```
-
-### Server Repository Configuration
-
-Use the `server_repo` option to specify which version of the Music Assistant server to install:
-
-**Format**: `owner/repo@reference` or just `reference`
-
-- **Branch**: `dev`, `main`, or any branch name
-- **Pull Request**: `pr-123` (will checkout PR #123)
-- **Fork**: `username/server@branch-name`
-- **Commit**: Full commit SHA
-- **Empty/blank**: Use latest nightly release from GitHub (fast mode - no build required)
-
-**Examples**:
-
-```yaml
-# Use latest nightly release (FAST - no build required)
-server_repo: ""
-
-# Use the dev branch
-server_repo: dev
-
-# Use a specific branch
-server_repo: feature/new-player
-
-# Test a pull request
-server_repo: pr-456
-
-# Test a fork
-server_repo: someuser/server@experimental-feature
-
-# Use a specific commit
-server_repo: abc123def456...
-```
-
-**Default**: `""` (empty - uses latest nightly release from GitHub)
-
-> **Note**: When `server_repo` is left empty or blank, the App will install the latest nightly release wheel from GitHub releases. This is the fastest option as no server build is required.
-
-### Frontend Repository Configuration
-
-Use the `frontend_repo` option to specify which version of the Music Assistant frontend to install:
-
-**Format**: Same as server_repo - `owner/repo@reference` or just `reference`
-
-- **Branch**: `main`, `dev`, or any branch name
-- **Pull Request**: `pr-789` (will checkout PR #789)
-- **Fork**: `username/frontend@branch-name`
-- **Commit**: Full commit SHA
-- **Empty/blank**: Skip frontend build (use bundled frontend)
-
-**Examples**:
-
-```yaml
-# Skip frontend build (FAST - use bundled frontend)
-frontend_repo: ""
-
-# Use the main branch
-frontend_repo: main
-
-# Use a specific branch
-frontend_repo: feature/new-ui
-
-# Test a pull request
-frontend_repo: pr-789
-
-# Test a fork
-frontend_repo: someuser/frontend@redesign
-
-# Use a specific commit
-frontend_repo: abc123def456...
-```
-
-**Default**: `""` (empty - uses bundled frontend, no build)
-
-> **Note**: When `frontend_repo` is left empty or blank, the frontend build will be **skipped entirely**. This significantly reduces startup time and is ideal when you only need to test backend features. The frontend bundled with the server installation will be used instead.
-
-## Full Configuration Examples
-
-### Fast Mode (Backend Testing Only)
-```yaml
-log_level: info
-safe_mode: false
-server_repo: ""
-frontend_repo: ""
-```
-Uses latest nightly release from GitHub, no builds required. Fastest startup time.
-
-### Backend Development Mode
-```yaml
-log_level: debug
-safe_mode: false
-server_repo: dev
-frontend_repo: ""
-```
-Builds server from the `dev` branch, skips frontend build. Good for testing backend changes quickly.
-
-### Full Development Mode
-```yaml
-log_level: debug
-safe_mode: false
-server_repo: pr-456
-frontend_repo: pr-789
-```
-Builds both server (PR #456) and frontend (PR #789) from source. Full control for comprehensive testing.
-
-## Important Notes
-
-### Build Time
-
-Build time varies depending on your configuration:
-- **Both empty** (`server_repo: ""` and `frontend_repo: ""`): Fastest - no builds, uses latest nightly release
-- **Only `server_repo` specified**: Medium - builds server only, skips frontend (ideal for backend testing)
-- **Both specified**: Slowest - builds both server and frontend from source (full development mode)
-
-**Tip**: Leave `frontend_repo` empty when only testing backend features to significantly reduce startup time!
-
-### Safe Mode
-
-- Set `safe_mode: true` if you need to start Music Assistant without loading providers
-- Useful for debugging any startup issues
-
-### Pull Request Syntax
-
-When specifying a pull request, use `pr-NUMBER` (e.g., `pr-123`, `pr-456`). The App will automatically fetch and checkout the PR for you.
-
-## Troubleshooting
-
-### App won't start
-
-1. Check the App logs for build errors
-2. Verify the branch/PR/fork exists and is accessible
-3. Try using a known-good branch like `dev` or `main`
-4. Enable `safe_mode: true` to bypass provider loading
-
-### Build failures
-
-- Ensure the specified Git reference exists
-- Check if there are dependency conflicts in the branch
-- Frontend build requires Node.js - build failures may indicate incompatible frontend code
-
-### Performance issues
-
-- Building from source uses more resources
-- Only use this App for development testing, not as a daily driver
-
-## Developer Workflow
-
-### Testing a PR
-
-1. Find the PR number (e.g., #456)
-2. Configure: `server_repo: pr-456`
-3. Restart the App
-4. Test the changes
-
-### Developing Features
-
-1. Push your branch to your fork
-2. Configure: `server_repo: yourusername/server@your-branch`
-3. Restart the App
-4. Test and iterate
-
-### Testing Both Server and Frontend Changes
-
-```yaml
-server_repo: pr-456
-frontend_repo: pr-789
-```
-
-This allows you to test coordinated changes across both repositories.
-
-## Support
-
-This is a developer tool and is not supported for regular users. If you encounter issues:
-
-- Check the App logs
-- Verify your Git references are correct
-- Test with the default branches first
-- Ask in the Music Assistant developer Discord channel
-
-## Differences from Regular App
-
-| Feature      | Regular App       | DEV App (Nightly mode)    | DEV App (Source mode)    |
-| ------------ | ----------------- | ------------------------- | ------------------------ |
-| Installation | Pre-built release | Latest nightly wheel      | Built from source        |
-| Startup time | Fast              | Fast                      | Slower (build time)      |
-| Stability    | Stable releases   | Nightly builds            | Development code         |
-| Frontend     | Bundled           | Bundled                   | Built from source        |
-| Updates      | Automatic         | Manual (restart)          | Manual (change config)   |
-| Use case     | Production        | Quick backend testing     | Full development/testing |
-
-**Configuration Modes:**
-- **Fast mode**: Both repos empty - Uses latest nightly release, no builds
-- **Backend dev mode**: Only `server_repo` specified - Builds server, uses bundled frontend
-- **Full dev mode**: Both repos specified - Builds everything from source
+# Music Assistant — iTunes-parity custom build (Home Assistant add-on)
+
+An experimental, community-maintained build of [Music Assistant](https://music-assistant.io)
+that adds the library-management features long-time iTunes users expect, on top of a
+current upstream sync. It runs as a Home Assistant add-on side-by-side with the stable
+add-on: **installing it does not touch your stable Music Assistant data until you copy it
+yourself** (see *Data and rollback* below).
+
+> Status: experimental test build. It tracks upstream `dev`/`main` closely and is synced
+> regularly. Features land upstream one at a time via ordinary pull requests; this add-on
+> lets you try the complete set today.
+
+## What is added
+
+All of these work in the web UI unless marked API-only:
+
+| Feature | Where |
+|---|---|
+| **Star ratings** — display the rating your files/sources carry, and set your own per-user stars (half-star steps; clicking again or ✕ clears back to the source rating) | ★★★★☆ widget beside the heart on track/album/artist pages; optional **Rating** column in track listings |
+| **Play counts** — the counter the library already maintains is now visible, including on provider copies that have a library twin; album/artist/playlist pages show theirs too | “N plays” in hero facts; optional **Plays** column; sortable via *Play count* |
+| **Favourite date** — when you liked an item | hero facts line; optional **Favorited** column; sortable via *Date favorited* |
+| **“In your playlists”** — open any playlist containing the track you are viewing | track page detail rows (enable via the edit-rows pencil if hidden) |
+| **Playlist folders** — file Music Assistant's own playlists under folder names | playlist page folder button + “Filed in …” line; **Folder** filter (incl. *Unfiled*) in Library → Playlists |
+| **File-tag extras** — work title (→ grouping), composer (→ performers), tempo tag parsing | track metadata via API (not yet stored for BPM) |
+| **Smart-playlist metadata rules** — rating ≥, play-count bounds, BPM range, Camelot musical key, energy ≥, favourited-within period | smart-playlist builder form |
+
+Source ratings are imported from local-file tags and from Plex/OpenSubsonic (upstream
+#6805 / #9463); your own stars are stored per user beside your like/dislike and always win
+over the source value until cleared. Provider playlists follow their source's filing —
+folders only organize Music Assistant's own playlists.
+
+## Installation (Home Assistant)
+
+1. Add this repository in **Settings → Add-ons → Add-on store → ⋮ → Repositories**:
+   `https://github.com/kiwipaulrob/ha-music-assistant-custom`
+2. Install **Music Assistant Custom (iTunes-parity test build)**. This builds the server
+   and frontend from the branches below; first start takes several minutes.
+3. The add-on starts empty. To bring your existing library across, stop the stable add-on
+   and copy its data directory into this add-on's data directory (or use a backup/restore),
+   then start this add-on. See *Data and rollback* — read it before copying anything.
+4. Configuration options are the same as the upstream dev add-on (`server_repo`,
+   `frontend_repo`, `log_level`, `safe_mode`, Spotify client id, …). Defaults already point
+   at this build's branches:
+   - Server: `kiwipaulrob/server@feat/all-local`
+   - Frontend: `kiwipaulrob/frontend@feat/all-local-frontend`
+   - Models (server dependency): `kiwipaulrob/models@feat/all-models`
+
+Running both add-ons at once is fine (disjoint ports/data), but only one can *serve* your
+library at a time — whichever you copy data into and start is the live one.
+
+## Installation (from source, non-Home-Assistant)
+
+Clone the three repositories and check out the `feat/all-*` branches; the server's
+`pyproject.toml` already points its `music-assistant-models` dependency at the models fork
+branch by git URL. Run the server and frontend exactly as upstream documents for `dev`
+(server: `uv run mass`; frontend: `pnpm dev` / build as upstream). The frontend wheel pin in
+the server's `pyproject.toml`/`requirements_all.txt` is the upstream release wheel — for a
+combined install, build and install the frontend from the fork branch instead, or run it
+separately during development.
+
+## Data and rollback (important)
+
+This build adds two library schema migrations on top of upstream (folders, then per-user
+ratings). **Schema migrations are one-way**: a database migrated by this custom build cannot
+be opened by the stable add-on. The safe pattern:
+
+- Keep the stable add-on and its data untouched while testing (this add-on starts with its
+  own empty data directory).
+- When you are ready, stop stable, copy its data over, start custom. Stable's copy stays
+  pristine at its schema version.
+- To roll back: stop custom, start stable (its untouched database still opens). Your custom
+  copy — including any stars/folders set while testing — is simply left behind.
+- Always keep a Home Assistant/backup snapshot before copying data between add-ons.
+
+## Known limitations
+
+- **Deezer-only tracks do not play** in this source build (“media not available”): the
+  upstream DeezKeeper decryption key is not present in a from-source install. Mixed-source
+  tracks fall back to another mapping and play normally; Spotify/local playback is unaffected.
+- **BPM/key/energy** only exist where audio analysis has run on the track (same as upstream);
+  file-tag tempo is parsed but not persisted (analysis owns those fields upstream).
+- **Work/composer tags** appear after the files source next re-reads a file (unchanged files
+  are not re-parsed automatically).
+- **“In your playlists”** takes a few seconds on large libraries (it scans library playlist
+  membership), and only covers Music Assistant's own playlists.
+- Energy level is the analyser's perceived-energy score (1–10, from brightness + arousal +
+  integrated loudness); tracks without analysis have none.
+
+## Syncing to newer upstream
+
+The combined branches are rebased onto upstream (`server:dev`, `frontend:main`,
+`models:main`) rather than merged, keeping the feature commits on top in order. To refresh:
+fetch upstream, rebase `feat/all-*`, resolve the usual pin conflicts (models dependency and
+frontend wheel move together), run the test suites, then push with `--force-with-lease`.
+Pin-holder commits in the server branch exist solely so the entrypoint installs the fork
+models build instead of the published PyPI wheel overwriting it.
+
+## Development / contributing
+
+Each feature also exists as a single-purpose branch off upstream, intended to land upstream
+one at a time (models first, then server, then frontend where applicable):
+
+- Models: `feat/playlist-folder`, `feat/favorite-date`, `feat/track-play-count`,
+  `feat/user-rating`
+- Server: `feat/playlist-folders-server`, `feat/favorite-date-server`,
+  `feat/track-play-count-server`, `feat/user-rating-server`, `feat/pr2-playlists-upstream`
+  (track_playlists), `feat/pr4-tags-upstream` (work/composer/tempo tags),
+  `feat/smart-metadata-server`
+- Frontend: `feat/playlist-folders`, `feat/favorite-date-display`,
+  `feat/track-play-count-row`, `feat/star-rating`, `feat/track-playlists-row`,
+  `feat/smart-metadata-rules`
+
+Bug reports about *these features* belong on this fork; upstream Music Assistant bugs belong
+upstream as usual. Code here is a fork of Music Assistant (Apache-2.0) — see the upstream
+repositories for licensing and contribution guidelines. Not affiliated with the Music
+Assistant project; “iTunes” is used descriptively for feature parity.
