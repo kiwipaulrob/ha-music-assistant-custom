@@ -11,6 +11,13 @@ if [ -n "$spotify_client_id" ]; then
     export MASS_APP_VAR_SPOTIFY_CLIENT_ID="$spotify_client_id"
 fi
 
+# optional Deezer decryption key (deemix's Blowfish secret) for source builds
+# without the bundled app_secrets.json.
+deezer_decrypt_key=$(jq -r '.deezer_decrypt_key // empty' /data/options.json)
+if [ -n "$deezer_decrypt_key" ]; then
+    export MASS_APP_VAR_DEEZER_DECRYPT_KEY="$deezer_decrypt_key"
+fi
+
 echo ""
 echo "-----------------------------------------------------------"
 echo "Music Assistant Developer App"
